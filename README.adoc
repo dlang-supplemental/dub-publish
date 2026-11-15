@@ -1,5 +1,6 @@
 ifndef::env-github[:icons: font]
-:toc: preamble
+:toc: macro
+:toc-title:
 :toclevels: 2
 :sectanchors:
 
@@ -38,6 +39,15 @@ CLI to register Git repositories with the https://code.dlang.org[DUB package reg
 link:https://github.com/dlang-supplemental/dub-publish/issues[Report Bug] ·
 link:https://github.com/dlang-supplemental/dub-publish/issues[Request Feature]
 endif::[]
+
+++++
+<details>
+<summary>Table of Contents</summary>
+++++
+toc::[]
+++++
+</details>
+++++
 
 Official `dub` has no `publish` / `submit` command. This tool automates the browser "My packages" flows.
 
