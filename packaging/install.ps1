@@ -139,17 +139,17 @@ $uninstallBody = @(
 Remove-LegacyPathEntry -Dir $Prefix -TargetScope $shimScope
 
 if ((Test-Path -LiteralPath $regDest) -and (Test-Path -LiteralPath $stubDest)) {
-    $regArgs = @(
-        "-Action", "Register",
-        "-Command", "dub-publish",
-        "-TargetExe", $installedExe,
-        "-StubExe", $stubDest,
-        "-Owner", "dub-publish",
-        "-Package", "dlang-supplemental.dub-publish",
-        "-Scope", $shimScope
-    )
-    if ($SkipPath) { $regArgs += "-SkipPath" }
-    & $regDest @regArgs
+    $regParams = @{
+        Action    = "Register"
+        Command   = "dub-publish"
+        TargetExe = $installedExe
+        StubExe   = $stubDest
+        Owner     = "dub-publish"
+        Package   = "dlang-supplemental.dub-publish"
+        Scope     = $shimScope
+    }
+    if ($SkipPath) { $regParams.SkipPath = $true }
+    & $regDest @regParams
 } elseif (Get-Command ibex -ErrorAction SilentlyContinue) {
     $ibexArgs = @("shim", "add", "dub-publish", $installedExe, "--owner=dub-publish", "--package=dlang-supplemental.dub-publish", "--scope=$($shimScope.ToLowerInvariant())")
     if ($SkipPath) { $ibexArgs += "--no-path" }
