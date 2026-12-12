@@ -10,8 +10,8 @@ command "dub-publish" {
         content "dub-publish <command> [options]"
 
         example "Show this help" "dub-publish"
-        example "Progressive help / TUI" "dub-publish ?"
-        example "Interactive help" "dub-publish ?:i"
+        example "Progressive help" "dub-publish help"
+        example "Interactive help" "dub-publish help/interact"
         example "Login and save credentials" "dub-publish login --user NAME --save-credentials"
         example "Register current repo" "dub-publish register --ignore-fork"
         example "Register with explicit URL" "dub-publish register --url https://github.com/org/repo --ignore-fork"
