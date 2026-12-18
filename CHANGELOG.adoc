@@ -1,5 +1,7 @@
 = Changelog
 
+See also the link:https://dlang-supplemental.github.io/docs/home/changelog/[dlang-supplemental Docs Hub Changelog].
+
 == 0.5.10 (2026-12-18)
 
 * Fix `--version` / `-V` handling before subcommand validation so `dub-publish --version` works cleanly alongside `dub-publish version`.
