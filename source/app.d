@@ -18,39 +18,24 @@ private enum embeddedHelpKdl = import("help.kdl");
 
 private InterceptConfig helpConfig()
 {
-	return InterceptConfig.fromContent(embeddedHelpKdl, "help.kdl");
+	return InterceptConfig.fromContent(embeddedHelpKdl, "help.kdl")
+		.withVersion(dubPublishVersion)
+		.withConformance(true);
 }
 
 /// Progressive help (prohelp). Exit 0 when the user asked for help; callers may override.
 private int showHelp(string[] argv)
 {
-	auto helpArgs = argv.dup;
-	if (helpArgs.length < 2)
-		helpArgs ~= "?";
-	prohelp.intercept.intercept(helpArgs, helpConfig());
-	return 0;
+	auto res = interceptHelp(argv, helpConfig());
+	return res.consumed ? res.exitCode : 0;
 }
 
 int main(string[] args)
 {
-	// Bare run: helpful progressive help, not a failed register.
-	if (args.length < 2)
-	{
-		showHelp([args[0], "?"]);
-		return 2;
-	}
-
-	// help / ? / --help / -h (and ?:i etc.) before getopt
-	{
-		auto t = args[1].toLower;
-		if (t == "?" || t == "help" || t == "--help" || t == "-h" || t == "--?"
-			|| t.startsWith("?:") || t.startsWith("help:") || t.startsWith("--help:")
-			|| t.startsWith("-h:") || t.startsWith("--?:"))
-		{
-			showHelp(args);
-			return 0;
-		}
-	}
+	// Bare run (welcome screen via prohelp `bare "welcome"`) and progressive help before getopt.
+	auto helpRes = interceptHelp(args, helpConfig());
+	if (helpRes.consumed)
+		return helpRes.exitCode;
 
 	string registry;
 	string user;
@@ -99,8 +84,8 @@ int main(string[] args)
 		else
 		{
 			stderr.writeln("error: unknown command '", c, "'");
-			stderr.writeln("Run `dub-publish ?` for progressive help, or `dub-publish register --url …`.");
-			showHelp([args[0], "?"]);
+			stderr.writeln("Run `dub-publish help` for progressive help, or `dub-publish register --url …`.");
+			showHelp([args[0], "help"]);
 			return 2;
 		}
 	}
@@ -108,7 +93,7 @@ int main(string[] args)
 	{
 		stderr.writeln("error: missing command (got options first).");
 		stderr.writeln("Example: dub-publish register --url https://github.com/org/repo");
-		showHelp([args[0], "?"]);
+		showHelp([args[0], "help"]);
 		return 2;
 	}
 
@@ -143,14 +128,14 @@ int main(string[] args)
 		if (help || opts.helpWanted)
 		{
 			auto topic = command == "register" ? "register" : command;
-			showHelp([args[0], "?", topic]);
+			showHelp([args[0], "help", topic]);
 			return 0;
 		}
 	}
 	catch (Exception e)
 	{
 		stderr.writeln("error: ", e.msg);
-		showHelp([args[0], "?"]);
+		showHelp([args[0], "help"]);
 		return 2;
 	}
 
@@ -307,7 +292,7 @@ int main(string[] args)
 		case "leave":
 			return cmdLeave(cfg, root, packageName, dryRun);
 		default:
-			showHelp([args[0], "?"]);
+			showHelp([args[0], "help"]);
 			return 2;
 		}
 	}

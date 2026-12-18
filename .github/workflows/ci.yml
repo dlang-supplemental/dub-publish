@@ -24,9 +24,7 @@ jobs:
 
       - name: Help smoke test
         run: |
-          set +e
           ./dub-publish
-          rc=$?
-          set -e
-          test "$rc" -eq 2
-          ./dub-publish "?"
+          ./dub-publish --help
+          ./dub-publish help topics
+          ./dub-publish --version
