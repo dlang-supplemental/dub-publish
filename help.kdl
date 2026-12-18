@@ -4,11 +4,9 @@ command "dub-publish" {
     homepage "https://github.com/dlang-supplemental/dub-publish"
     docs "https://github.com/dlang-supplemental/dub-publish#readme"
     issues "https://github.com/dlang-supplemental/dub-publish/issues"
-
-    section "usage" {
+    topic "usage" {
         summary "How to invoke"
         content "dub-publish <command> [options]"
-
         example "Show this help" "dub-publish"
         example "Progressive help" "dub-publish help"
         example "Interactive help" "dub-publish help/interact"
@@ -16,71 +14,57 @@ command "dub-publish" {
         example "Register current repo" "dub-publish register --ignore-fork"
         example "Register with explicit URL" "dub-publish register --url https://github.com/org/repo --ignore-fork"
     }
-
-    section "install" {
+    topic "install" {
         summary "Installers (win / mac / linux)"
         content "Release archives ship install.ps1 (Windows), install.sh (macOS/Linux), and install.nu (nushell wrapper for both). Targets: windows-x64, linux-x64, macos-x64, macos-arm64."
-
         example "Windows PowerShell" "powershell -ExecutionPolicy Bypass -File .\\install.ps1"
         example "Windows / Unix nushell" "nu install.nu"
         example "macOS / Linux bash" "bash ./install.sh"
         example "Refresh PATH in nushell" "$env.PATH = ($env.PATH | prepend $installDir)"
     }
-
-    section "commands" {
+    topic "commands" {
         summary "Subcommands"
         content "login logout register|publish status update logo logo-delete docs-url categories hooks hooks-disable repo perms-add leave remove version. hooks install puts the DUB GitHub webhook on origin."
     }
-
-    section "auth" {
+    topic "auth" {
         summary "Credentials"
         content "login / logout. Prefer password.incoming drop file, then --save-credentials (DPAPI on Windows)."
-
         example "Drop-file login" "dub-publish login --user NAME --save-credentials"
     }
-
-    section "register" {
+    topic "register" {
         summary "Register or refresh a package"
         content "register|publish --url URL [--ignore-fork]. Default URL is git remote origin; requires a git repo or --url."
     }
-
-    section "status" {
+    topic "status" {
         summary "Check package presence"
         content "status -n NAME"
     }
-
-    section "update" {
+    topic "update" {
         summary "Queue registry refresh"
         content "update -n NAME [--secret SECRET]"
     }
-
-    section "metadata" {
+    topic "metadata" {
         summary "Logo, docs URL, categories"
         content "logo --logo-file PATH | docs-url --docs-url URL | categories --category ID..."
     }
-
-    section "hooks" {
+    topic "hooks" {
         summary "Webhook secret and URLs"
         content "hooks [status] [-n NAME] reports registry + local secret state without regenerating. hooks get|generate|enable enables only if unset (reuses local secret when already configured) and installs the GitHub repo webhook via gh. hooks install creates/updates that GitHub webhook (DUB only honors create / new tags). hooks regenerate --yes rotates (invalidates forge URLs). hooks disable | hooks-disable revokes."
-
         example "Status only (safe)" "dub-publish hooks -n mypkg"
         example "Enable / print saved URLs / install GitHub hook" "dub-publish hooks get -n mypkg"
         example "Install GitHub webhook only" "dub-publish hooks install -n mypkg"
         example "Force rotate" "dub-publish hooks regenerate -n mypkg --yes"
         example "Disable" "dub-publish hooks disable -n mypkg"
     }
-
-    section "admin" {
+    topic "admin" {
         summary "Repo transfer, perms, remove"
         content "repo | perms-add | leave | remove --yes"
     }
-
-    section "credentials" {
+    topic "credentials" {
         summary "Local credential store"
         content "Windows: %LOCALAPPDATA%/dlang-supplemental/dub-publish/password.incoming (PowerShell: $env:LOCALAPPDATA\\... ; nushell: $env.LOCALAPPDATA | path join ...). Unix: ~/.dlang-supplemental/dub-publish/password.incoming. Then login --save-credentials."
     }
-
-    section "options" {
+    topic "options" {
         summary "Common flags"
         content "--registry --user -u --password -p --password-file --prompt-password --url --package -n --root --ignore-fork --dry-run --save-credentials --yes (required for remove and hooks regenerate)"
     }

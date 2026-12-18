@@ -14,11 +14,11 @@ import dub_publish.version_;
 import prohelp.config;
 import prohelp.intercept;
 
-private enum embeddedHelpSdl = import("help.sdl");
+private enum embeddedHelpKdl = import("help.kdl");
 
 private InterceptConfig helpConfig()
 {
-	return InterceptConfig.fromContent(embeddedHelpSdl, "help.sdl");
+	return InterceptConfig.fromContent(embeddedHelpKdl, "help.kdl");
 }
 
 /// Progressive help (prohelp). Exit 0 when the user asked for help; callers may override.
