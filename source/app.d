@@ -64,20 +64,19 @@ int main(string[] args)
 
 	string command;
 	string[] rest;
+	if (args[1].among!("version", "--version", "-V"))
+	{
+		writeln("dub-publish ", dubPublishVersion);
+		return 0;
+	}
 	if (!args[1].startsWith("-"))
 	{
 		auto c = args[1];
 		if (c.among!(
 				"register", "publish", "update", "status", "login", "logout",
-				"version", "--version",
 				"remove", "logo", "logo-delete", "docs-url", "categories",
 				"hooks", "hooks-disable", "repo", "perms-add", "leave"))
 		{
-			if (c == "version" || c == "--version")
-			{
-				writeln("dub-publish ", dubPublishVersion);
-				return 0;
-			}
 			command = c == "publish" ? "register" : c;
 			rest = args[0] ~ args[2 .. $];
 		}

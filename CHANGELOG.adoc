@@ -1,5 +1,9 @@
 = Changelog
 
+== 0.5.10 (2026-12-18)
+
+* Fix `--version` / `-V` handling before subcommand validation so `dub-publish --version` works cleanly alongside `dub-publish version`.
+
 == 0.5.9 (2026-12-18)
 
 * Upgrade to `prohelp` `~>0.8.0` (unboxed Help Blocks, UTF-16 console output, and a bare-run welcome screen via `interceptHelp`).
