@@ -1,5 +1,6 @@
 module dub_publish.registry;
 
+import core.time : seconds;
 import std.algorithm : canFind;
 import std.array : appender;
 import std.conv : to;
@@ -11,6 +12,7 @@ import std.string : representation, toLower, strip;
 import std.uri : encodeComponent;
 
 import dub_publish.config : PublishConfig;
+import dub_publish.version_ : dubPublishVersion;
 
 /// Result of a registry HTTP interaction.
 struct RegistryResult
@@ -114,8 +116,10 @@ final class DubRegistryClient
 	RegistryResult triggerUpdate(string packageName)
 	{
 		enforce(packageName.length, "Package name required");
-		return request(HTTP.Method.post,
+		auto res = request(HTTP.Method.post,
 			pkgPath(packageName) ~ "/update", null, null);
+		enforceAuth(res, res.body_.toLower);
+		return res;
 	}
 
 	RegistryResult triggerUpdateWithSecret(string packageName, string secret)
@@ -344,16 +348,34 @@ private:
 		http.method = method;
 		http.setCookieJar(cfg.cookieJar);
 		http.maxRedirects = 10;
+		http.connectTimeout = 15.seconds;
+		http.dataTimeout = 30.seconds;
+		http.operationTimeout = 60.seconds;
 		http.addRequestHeader("User-Agent",
-			"dub-publish/0.2 (+https://github.com/dlang-supplemental/dub-publish)");
+			"dub-publish/" ~ dubPublishVersion ~ " (+https://github.com/dlang-supplemental/dub-publish)");
 		http.addRequestHeader("Accept", accept);
 
-		if (bodyBytes !is null)
+		if (bodyBytes.length > 0)
 		{
 			if (contentType.length)
 				http.setPostData(cast(void[]) bodyBytes.dup, contentType);
 			else
 				http.postData = cast(void[]) bodyBytes.dup;
+		}
+		else if (method == HTTP.Method.post || method == HTTP.Method.patch)
+		{
+			// libcurl falls back to fread(stdin) with Transfer-Encoding: chunked when
+			// CURLOPT_POST is set without POSTFIELDS/POSTFIELDSIZE, blocking forever
+			// whenever stdin is a TTY or an open pipe. Pass a non-null zero-length
+			// slice so libcurl sends Content-Length: 0 without touching stdin.
+			static immutable ubyte[1] emptyBody = [0];
+			http.setPostData(emptyBody[0 .. 0],
+				contentType.length ? contentType : "application/x-www-form-urlencoded");
+		}
+		else if (method == HTTP.Method.put)
+		{
+			http.contentLength = 0;
+			http.onSend = (void[] _) => cast(size_t) 0;
 		}
 
 		auto buf = appender!string();
@@ -445,4 +467,71 @@ private string extractAlert(string html)
 		return html.length > 500 ? html[0 .. 500] ~ "…" : html;
 	auto text = m[1].replaceAll(regex(`<[^>]+>`), " ").strip;
 	return text.length ? text : m[1].strip;
+}
+
+unittest
+{
+	import core.thread : Thread;
+	import std.conv : to;
+	import std.file : exists, remove, tempDir;
+	import std.path : buildPath;
+	import std.socket : InternetAddress, SocketOption, SocketOptionLevel, TcpSocket;
+	import std.string : indexOf, toLower;
+
+	auto listener = new TcpSocket();
+	listener.setOption(SocketOptionLevel.SOCKET, SocketOption.REUSEADDR, true);
+	listener.bind(new InternetAddress("127.0.0.1", 0));
+	listener.listen(2);
+	auto port = (cast(InternetAddress) listener.localAddress).port;
+	scope (exit)
+		listener.close();
+
+	string[2] captured;
+	auto server = new Thread(() {
+		foreach (i; 0 .. 2)
+		{
+			auto sock = listener.accept();
+			scope (exit)
+				sock.close();
+			char[4096] buf;
+			string raw;
+			while (raw.indexOf("\r\n\r\n") < 0)
+			{
+				auto n = sock.receive(buf[]);
+				if (n <= 0)
+					break;
+				raw ~= cast(string) buf[0 .. n].idup;
+			}
+			captured[i] = raw;
+			immutable resp = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK";
+			sock.send(resp);
+		}
+	});
+	server.start();
+
+	auto jar = buildPath(tempDir(), "dub-publish-post-test-cookies.txt");
+	scope (exit)
+	{
+		if (exists(jar))
+			remove(jar);
+	}
+
+	PublishConfig cfg;
+	cfg.registryUrl = "http://127.0.0.1:" ~ port.to!string;
+	cfg.cookieJar = jar;
+
+	auto client = new DubRegistryClient(cfg);
+	auto r1 = client.triggerUpdate("dui");
+	auto r2 = client.triggerUpdateWithSecret("dui", "test-secret");
+	server.join();
+
+	assert(r1.status == 200);
+	assert(r2.status == 200);
+	foreach (req; captured)
+	{
+		assert(req.length >= 5 && req[0 .. 5] == "POST ", req);
+		auto lower = req.toLower;
+		assert(lower.canFind("content-length: 0"), req);
+		assert(!lower.canFind("transfer-encoding: chunked"), req);
+	}
 }
