@@ -2,6 +2,10 @@
 
 See also the link:https://dlang-supplemental.github.io/docs/home/changelog/[dlang-supplemental Docs Hub Changelog].
 
+== 2027-01-01
+
+* Starting `dub-publish` from a file manager shows a notice window with the command output.
+
 == 0.5.13 (2026-12-30)
 
 * Fixed bodyless `POST` requests (`update`, `hooks`, `logo-delete`, `remove`, `leave`) hanging indefinitely waiting on `stdin` by explicitly sending a zero-length payload (`Content-Length: 0`).

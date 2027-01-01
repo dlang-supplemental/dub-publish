@@ -30,7 +30,18 @@ private int showHelp(string[] argv)
 	return res.consumed ? res.exitCode : 0;
 }
 
+import dui.cli_launch : CliLaunchSpec;
+import dui.window.cli_launch_window : runCliWithLaunchWindow;
+import tgc.gcobj;
+
 int main(string[] args)
+{
+	CliLaunchSpec spec;
+	spec.toolName = "dub-publish";
+	return runCliWithLaunchWindow(spec, () => runDubPublish(args));
+}
+
+int runDubPublish(string[] args)
 {
 	// Bare run (welcome screen via prohelp `bare "welcome"`) and progressive help before getopt.
 	auto helpRes = interceptHelp(args, helpConfig());
